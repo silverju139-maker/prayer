@@ -92,6 +92,11 @@ h1{font-size:28px;margin:4px 0 14px}
 .nt{font-size:23px;line-height:1.35}
 .nb{font-size:18px;line-height:1.55;margin-top:8px}
 .nd{font-size:15px;margin-top:12px}
+.nc{height:250px;display:flex;flex-direction:column;overflow:hidden}
+.nt{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nb{flex:1;min-height:0;-webkit-line-clamp:4}
+.nb.solo{-webkit-line-clamp:6}
+.nd{flex:none;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -252,7 +257,7 @@ document.addEventListener("touchmove",dm,{passive:false});document.addEventListe
 document.addEventListener("touchend",de,{passive:false});document.addEventListener("touchcancel",de);document.addEventListener("mouseup",de);
 document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".nc"))e.preventDefault()});
 function card(i){var d=new Date(i.id),ck=!i.answered&&due(i),c=DONE.indexOf(i.id)>-1;
-  return '<div class="nc'+(c?" dn":"")+(i.id===dg?" dg":"")+'" data-e="'+i.id+'">'+(ck?'<span class="ck'+(c?" on":"")+'" data-k="'+i.id+'"></span>':'')+(i.text||i.answered?'<div class="nt">'+(i.answered?"✨ ":"")+esc(i.text)+'</div>':'')+(i.body?'<div class="nb'+(i.text||i.answered?'':' solo')+'">'+esc(i.body)+'</div>':'')+'<div class="nd">'+esc(i.cat)+'<br>'+d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+'</div></div>'}
+  return '<div class="nc'+(c?" dn":"")+(i.id===dg?" dg":"")+'" data-e="'+i.id+'">'+(ck?'<span class="ck'+(c?" on":"")+'" data-k="'+i.id+'"></span>':'')+(i.text||i.answered?'<div class="nt">'+(i.answered?"✨ ":"")+esc(i.text)+'</div>':'')+(i.body?'<div class="nb'+(i.text||i.answered?'':' solo')+'">'+esc(i.body)+'</div>':'')+'<div class="nd">'+esc(i.cat)+" · "+d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+'</div></div>'}
 function tog(id){var t=ymd(),a=S.log[t]||[];S.log[t]=a.indexOf(id)>-1?a.filter(function(x){return x!==id}):a.concat(id);save();render()}
 function openEd(id){clr();var o=id?S.items.filter(function(i){return i.id===id})[0]:null;
   if(o){editId=o.id;$("type").value=o.type||"daily";$("type").onchange();$("txt").value=o.text;$("body").value=o.body||"";$("who").value=o.who||"";document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=(o.days||[]).indexOf(+x.value)>-1});$("edact").hidden=false;$("bAns").textContent=o.answered?"되돌리기":"응답됨"}
