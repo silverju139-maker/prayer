@@ -191,7 +191,7 @@ document.addEventListener("click",function(e){if(Date.now()-justDragged<400)retu
 var editId=null;
 function clr(){editId=null;$("txt").value="";$("body").value="";$("who").value="";$("type").value="daily";$("type").onchange();document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=false});$("edact").hidden=true}
 function resetForm(){clr();$("ed").hidden=true}
-function addItem(){var v=$("txt").value.trim();if(!v)return;
+function addItem(){var v=$("txt").value.trim();if(!v)v=$("body").value.trim().split("\n")[0].slice(0,40);if(!v){alert("제목이나 내용을 입력해 주세요");return}
   var ty=$("type").value,ds=[].slice.call(document.querySelectorAll("#daysBox input:checked")).map(function(x){return +x.value});
   if(ty==="week"&&!ds.length){alert("요일을 선택해 주세요");return}
   var o={text:v,body:$("body").value.trim(),cat:"",type:ty,days:ds,who:ty==="inter"?$("who").value.trim():""};
@@ -199,6 +199,10 @@ function addItem(){var v=$("txt").value.trim();if(!v)return;
   resetForm();save();render()}
 $("type").onchange=function(){var t=$("type").value;$("daysBox").hidden=t!=="week";$("who").hidden=t!=="inter"};
 $("add").onclick=addItem;$("cancel").onclick=resetForm;$("txt").onkeydown=function(e){if(e.key==="Enter")addItem()};
+(function(){var tb=null,tx=0,ty=0,ed=$("ed");
+  ed.addEventListener("touchstart",function(e){var t=e.touches[0];tb=e.target.closest("button");tx=t.clientX;ty=t.clientY},{passive:true});
+  ed.addEventListener("touchend",function(e){var t=e.changedTouches[0],b=e.target.closest("button");
+    if(b&&b===tb&&Math.abs(t.clientX-tx)<10&&Math.abs(t.clientY-ty)<10){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();b.click()}tb=null},{passive:false})})();
 var flt="all",DONE=[],dg=null,lp=null,ghost=null,sx=0,sy=0,justDragged=0,lastSw=0;
 if(!S.ord){S.items.reverse();S.ord=1;save()}
 function grid(){var q=($("q").value||"").toLowerCase(),src=S.items.filter(function(i){return flt==="ans"?i.answered:(!i.answered&&(flt!=="today"||due(i)))}).map(dec).filter(function(i){return !q||(i.text+" "+(i.body||"")+" "+(i.who||"")).toLowerCase().indexOf(q)>-1}),L=[],R=[];
