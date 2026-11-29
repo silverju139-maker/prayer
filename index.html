@@ -43,6 +43,8 @@ nav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;backgro
 nav button{flex:1;background:transparent;color:#9aa0cf;padding:6px 0}
 nav button.on{color:#eef}
 nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%;resize:vertical}
+.bd{font-size:13px;color:var(--sub);white-space:pre-wrap;margin-top:4px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -62,9 +64,10 @@ nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stro
       <div id="daysBox" class="days" hidden><label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label></div>
       <input id="who" placeholder="누구를 위한 기도인가요? (예: 김OO 집사님)" style="margin-bottom:8px" hidden>
       <input id="txt" placeholder="기도 제목을 입력하세요" style="margin-bottom:8px">
+      <textarea id="body" rows="4" placeholder="기도 내용 (선택) — 기도할 때 보면서 읽을 내용을 적어두세요" style="margin-bottom:8px"></textarea>
       <div class="row">
         <select id="cat"><option>가족</option><option>자녀</option><option>일/사업</option><option>건강</option><option>감사</option><option>기타</option></select>
-        <button id="add">추가</button>
+        <button id="add">추가</button><button id="cancel" class="g" hidden>취소</button>
       </div>
     </div>
     <div class="card" id="allList"></div>
@@ -115,7 +118,7 @@ function streak(){var n=0,d=new Date();if(!(S.log[ymd(d)]||[]).length)d.setDate(
 function dec(i){var T={daily:"매일",week:(i.days||[]).map(function(d){return DN[d]}).join("·"),inter:"중보"+(i.who?" "+i.who:"")};return Object.assign({},i,{cat:T[i.type||"daily"]+" · "+i.cat})}
 function srt(a,b){return ORD[a.type||"daily"]-ORD[b.type||"daily"]}
 function rows(list,done){var hdr={};return list.length?list.map(function(i){var c=done.indexOf(i.id)>-1,ty=i.type||"daily",h=hdr[ty]?"":'<div class="sub" style="margin:10px 0 0;font-weight:600">'+TT[ty]+'</div>';hdr[ty]=1;
-  return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="'+(c?"done":"")+'">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span></div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
+  return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="'+(c?"done":"")+'">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span>'+(i.body?'<div class="bd">'+esc(i.body)+'</div>':'')+'</div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
 function render(){
   var t=ymd(),done=S.log[t]||[],
   allOpen=S.items.filter(function(i){return !i.answered}).sort(srt).map(dec),
@@ -125,8 +128,8 @@ function render(){
   $("todayCnt").textContent=open.filter(function(i){return done.indexOf(i.id)>-1}).length+"/"+open.length;
   $("ansCnt").textContent=ans.length;
   $("todayList").innerHTML=rows(open,done);$("tlist").innerHTML=rows(open,done);
-  $("allList").innerHTML=allOpen.length?allOpen.map(function(i){return '<div class="item"><div style="flex:1">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span></div><button class="g" data-a="'+i.id+'">응답됨</button><button class="g" data-d="'+i.id+'">삭제</button></div>'}).join(""):'<div class="empty">등록된 기도 제목이 없어요</div>';
-  $("ansList").innerHTML=ans.length?ans.map(function(i){return '<div class="item"><div style="flex:1">✨ '+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span><div class="sub" style="margin:2px 0 0">'+i.answeredOn+'</div></div><button class="g" data-u="'+i.id+'">되돌리기</button></div>'}).join(""):'<div class="empty">응답받은 기도가 여기에 쌓여요</div>';
+  $("allList").innerHTML=allOpen.length?allOpen.map(function(i){return '<div class="item"><div style="flex:1">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span>'+(i.body?'<div class="bd">'+esc(i.body)+'</div>':'')+'</div><div style="display:flex;flex-direction:column;gap:4px"><button class="g" data-e="'+i.id+'">수정</button><button class="g" data-a="'+i.id+'">응답됨</button><button class="g" data-d="'+i.id+'">삭제</button></div></div>'}).join(""):'<div class="empty">등록된 기도 제목이 없어요</div>';
+  $("ansList").innerHTML=ans.length?ans.map(function(i){return '<div class="item"><div style="flex:1">✨ '+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span>'+(i.body?'<div class="bd">'+esc(i.body)+'</div>':'')+'<div class="sub" style="margin:2px 0 0">'+i.answeredOn+'</div></div><button class="g" data-u="'+i.id+'">되돌리기</button></div>'}).join(""):'<div class="empty">응답받은 기도가 여기에 쌓여요</div>';
   sum();cal();
 }
 /* 타이머 */
@@ -159,14 +162,19 @@ document.addEventListener("click",function(e){var b=e.target.closest("button,.d"
   if(g("data-a")){S.items.forEach(function(i){if(i.id==g("data-a")){i.answered=true;i.answeredOn=ymd()}});save();render()}
   if(g("data-u")){S.items.forEach(function(i){if(i.id==g("data-u"))i.answered=false});save();render()}
   if(g("data-d")&&confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!=g("data-d")});save();render()}
+  if(g("data-e")){var o=S.items.filter(function(i){return i.id==g("data-e")})[0];if(o){editId=o.id;$("type").value=o.type||"daily";$("type").onchange();$("txt").value=o.text;$("body").value=o.body||"";$("who").value=o.who||"";$("cat").value=o.cat;document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=(o.days||[]).indexOf(+x.value)>-1});$("add").textContent="저장";$("cancel").hidden=false;window.scrollTo(0,0)}}
   if(g("data-m")){cm.setMonth(cm.getMonth()+ +g("data-m"));cal()}
   if(g("data-day")){sd=g("data-day");cal()}});
+var editId=null;
+function resetForm(){editId=null;$("txt").value="";$("body").value="";$("who").value="";$("type").value="daily";$("type").onchange();document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=false});$("add").textContent="추가";$("cancel").hidden=true}
 function addItem(){var v=$("txt").value.trim();if(!v)return;
   var ty=$("type").value,ds=[].slice.call(document.querySelectorAll("#daysBox input:checked")).map(function(x){return +x.value});
   if(ty==="week"&&!ds.length){alert("요일을 선택해 주세요");return}
-  S.items.push({id:Date.now(),text:v,cat:$("cat").value,type:ty,days:ds,who:ty==="inter"?$("who").value.trim():"",answered:false});$("txt").value="";$("who").value="";save();render()}
+  var o={text:v,body:$("body").value.trim(),cat:$("cat").value,type:ty,days:ds,who:ty==="inter"?$("who").value.trim():""};
+  if(editId){S.items.forEach(function(i){if(i.id===editId)Object.assign(i,o)})}else{S.items.push(Object.assign({id:Date.now(),answered:false},o))}
+  resetForm();save();render()}
 $("type").onchange=function(){var t=$("type").value;$("daysBox").hidden=t!=="week";$("who").hidden=t!=="inter"};
-$("add").onclick=addItem;$("txt").onkeydown=function(e){if(e.key==="Enter")addItem()};
+$("add").onclick=addItem;$("cancel").onclick=resetForm;$("txt").onkeydown=function(e){if(e.key==="Enter")addItem()};
 $("bPlay").innerHTML=PLAY;show();render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 </script>
