@@ -61,6 +61,22 @@ textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(
 #ed{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .edin{max-width:560px;margin:0 auto;padding:14px 16px 40px}
 nav button{position:relative}nav button.on::after{content:"";position:absolute;left:20%;right:20%;bottom:-8px;height:4px;border-radius:2px;background:#eef}
+body{font-size:17px}
+h1{font-size:24px}
+input,select,textarea{font-size:18px}
+button{font-size:16px}
+button.g{font-size:15px;padding:8px 12px}
+.sub{font-size:15px}
+.seg button{font-size:16px;padding:9px 0}
+.tag{font-size:13px}
+.bd{font-size:16px}
+.days label{font-size:16px;padding:9px 0}
+.nt{font-size:20px}
+.nb{font-size:17px;line-height:1.6}
+.nd{font-size:14px}
+.cal .h{font-size:14px}.cal .d{font-size:17px;min-height:52px}.cal .d small{font-size:11px}
+.empty{font-size:16px}
+.stat b{font-size:24px}.stat span{font-size:14px}
 </style>
 </head>
 <body>
@@ -79,7 +95,6 @@ nav button{position:relative}nav button.on::after{content:"";position:absolute;l
   <input id="who" placeholder="누구를 위한 기도인가요? (예: 김OO 집사님)" style="margin-bottom:8px" hidden>
   <input id="txt" placeholder="제목" style="margin-bottom:8px;font-size:18px">
   <textarea id="body" rows="12" placeholder="기도 내용" style="margin-bottom:8px"></textarea>
-  <select id="cat"><option>가족</option><option>자녀</option><option>일/사업</option><option>건강</option><option>감사</option><option>기타</option></select>
   <div class="row" id="edact" style="margin-top:14px" hidden><button id="bAns" class="g">응답됨</button><button id="bRm" class="g" style="color:var(--rd)">삭제</button></div>
 </div></div>
 <button id="fab" aria-label="추가">+</button>
@@ -124,7 +139,7 @@ var DN=["일","월","화","수","목","금","토"],TT={daily:"📖 매일 기도
 function due(i,d){return (i.type||"daily")!=="week"||(i.days||[]).indexOf((d||new Date()).getDay())>-1}
 function fm(s){if(s<60)return s+"초";var m=Math.floor(s/60);return m>=60?Math.floor(m/60)+"시간 "+m%60+"분":m+"분"}
 function streak(){var n=0,d=new Date();if(!(S.log[ymd(d)]||[]).length)d.setDate(d.getDate()-1);while((S.log[ymd(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
-function dec(i){var T={daily:"매일",week:(i.days||[]).map(function(d){return DN[d]}).join("·"),inter:"중보"+(i.who?" "+i.who:"")};return Object.assign({},i,{cat:T[i.type||"daily"]+" · "+i.cat})}
+function dec(i){var T={daily:"매일",week:(i.days||[]).map(function(d){return DN[d]}).join("·"),inter:"중보"+(i.who?" "+i.who:"")};return Object.assign({},i,{cat:T[i.type||"daily"]})}
 function srt(a,b){return ORD[a.type||"daily"]-ORD[b.type||"daily"]}
 function rows(list,done){var hdr={};return list.length?list.map(function(i){var c=done.indexOf(i.id)>-1,ty=i.type||"daily",h=hdr[ty]?"":'<div class="sub" style="margin:10px 0 0;font-weight:600">'+TT[ty]+'</div>';hdr[ty]=1;
   return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="'+(c?"done":"")+'">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span>'+(i.body?'<div class="bd">'+esc(i.body)+'</div>':'')+'</div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
@@ -179,7 +194,7 @@ function resetForm(){clr();$("ed").hidden=true}
 function addItem(){var v=$("txt").value.trim();if(!v)return;
   var ty=$("type").value,ds=[].slice.call(document.querySelectorAll("#daysBox input:checked")).map(function(x){return +x.value});
   if(ty==="week"&&!ds.length){alert("요일을 선택해 주세요");return}
-  var o={text:v,body:$("body").value.trim(),cat:$("cat").value,type:ty,days:ds,who:ty==="inter"?$("who").value.trim():""};
+  var o={text:v,body:$("body").value.trim(),cat:"",type:ty,days:ds,who:ty==="inter"?$("who").value.trim():""};
   if(editId){S.items.forEach(function(i){if(i.id===editId)Object.assign(i,o)})}else{S.items.unshift(Object.assign({id:Date.now(),answered:false},o))}
   resetForm();save();render()}
 $("type").onchange=function(){var t=$("type").value;$("daysBox").hidden=t!=="week";$("who").hidden=t!=="inter"};
@@ -209,7 +224,7 @@ function card(i){var d=new Date(i.id),ck=!i.answered&&due(i),c=DONE.indexOf(i.id
   return '<div class="nc'+(c?" dn":"")+(i.id===dg?" dg":"")+'" data-e="'+i.id+'">'+(ck?'<span class="ck'+(c?" on":"")+'" data-k="'+i.id+'"></span>':'')+'<div class="nt">'+(i.answered?"✨ ":"")+esc(i.text)+'</div>'+(i.body?'<div class="nb">'+esc(i.body)+'</div>':'')+'<div class="nd">'+esc(i.cat)+'<br>'+d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+'</div></div>'}
 function tog(id){var t=ymd(),a=S.log[t]||[];S.log[t]=a.indexOf(id)>-1?a.filter(function(x){return x!==id}):a.concat(id);save();render()}
 function openEd(id){clr();var o=id?S.items.filter(function(i){return i.id===id})[0]:null;
-  if(o){editId=o.id;$("type").value=o.type||"daily";$("type").onchange();$("txt").value=o.text;$("body").value=o.body||"";$("who").value=o.who||"";$("cat").value=o.cat;document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=(o.days||[]).indexOf(+x.value)>-1});$("edact").hidden=false;$("bAns").textContent=o.answered?"되돌리기":"응답됨"}
+  if(o){editId=o.id;$("type").value=o.type||"daily";$("type").onchange();$("txt").value=o.text;$("body").value=o.body||"";$("who").value=o.who||"";document.querySelectorAll("#daysBox input").forEach(function(x){x.checked=(o.days||[]).indexOf(+x.value)>-1});$("edact").hidden=false;$("bAns").textContent=o.answered?"되돌리기":"응답됨"}
   $("ed").hidden=false;$("ed").scrollTop=0}
 $("fab").onclick=function(){openEd(0)};
 $("sbtn").onclick=function(){var b=$("sbar");b.hidden=!b.hidden;if(!b.hidden)$("q").focus();else{$("q").value="";render()}};
