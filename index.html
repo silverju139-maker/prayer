@@ -97,6 +97,12 @@ h1{font-size:28px;margin:4px 0 14px}
 .nb{flex:1;min-height:0;-webkit-line-clamp:4}
 .nb.solo{-webkit-line-clamp:6}
 .nd{flex:none;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl{flex:1;font-size:21px;line-height:1.45;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.chev{float:right;color:var(--sub);font-size:26px;line-height:1.2;margin-left:8px}
+.item{padding:14px 0}.item input[type=checkbox]{width:26px;height:26px;margin-top:4px}
+.vc{font-variant-numeric:tabular-nums;color:var(--ac);font-size:20px;font-weight:600}
+.vt{font-size:32px}.vb{font-size:26px}
+#tsum{font-size:17px}
 </style>
 </head>
 <body>
@@ -119,7 +125,7 @@ h1{font-size:28px;margin:4px 0 14px}
   <div class="row" id="edact" style="margin-top:14px" hidden><button id="bAns" class="g">응답됨</button><button id="bRm" class="g" style="color:var(--rd)">삭제</button></div>
 </div></div>
 <div id="vw" hidden><div class="edin">
-  <div class="row" style="justify-content:space-between;margin-bottom:14px"><button id="vBack" class="ic2" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="row" style="gap:4px"><button id="vEdit" class="ic2" aria-label="수정"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button><button id="vDel" class="ic2" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button></div></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><button id="vBack" class="ic2" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="vC" class="vc"></span><div class="row" style="gap:4px"><button id="vEdit" class="ic2" aria-label="수정"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button><button id="vDel" class="ic2" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button></div></div>
   <div id="vT" class="vt"></div><div id="vD" class="sub"></div><div id="vB" class="vb"></div>
 </div></div>
 <button id="fab" aria-label="추가">+</button>
@@ -132,7 +138,7 @@ h1{font-size:28px;margin:4px 0 14px}
     <button id="bSave" style="color:#8fa886" aria-label="저장"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5zM8 3v5h7V3zM8 21v-7h9v7z" fill-rule="evenodd"/></svg></button>
     <button id="bDel" style="color:#e0707a" aria-label="초기화"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg></button>
   </div>
-  <div class="sub" style="text-align:center;margin-bottom:10px">기도제목을 보면서 기도해보세요! 저장을 누르면 시간이 누적돼요.</div>
+  <div class="sub" style="text-align:center;margin-bottom:10px">제목을 누르면 기도문이 크게 보여요. 저장을 누르면 시간이 누적돼요.</div>
   <div class="card" id="tlist"></div>
 </section>
 
@@ -166,8 +172,9 @@ function fm(s){if(s<60)return s+"초";var m=Math.floor(s/60);return m>=60?Math.f
 function streak(){var n=0,d=new Date();if(!(S.log[ymd(d)]||[]).length)d.setDate(d.getDate()-1);while((S.log[ymd(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
 function dec(i){var T={daily:"매일",week:(i.days||[]).map(function(d){return DN[d]}).join("·"),inter:"중보"+(i.who?" "+i.who:"")};return Object.assign({},i,{cat:T[i.type||"daily"]})}
 function srt(a,b){return ORD[a.type||"daily"]-ORD[b.type||"daily"]}
-function rows(list,done){var hdr={};return list.length?list.map(function(i){var c=done.indexOf(i.id)>-1,ty=i.type||"daily",h=hdr[ty]?"":'<div class="sub" style="margin:10px 0 0;font-weight:600">'+TT[ty]+'</div>';hdr[ty]=1;
-  return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="'+(c?"done":"")+'">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span>'+(i.body?'<div class="bd">'+esc(i.body)+'</div>':'')+'</div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
+function rows(list,done){var hdr={};return list.length?list.map(function(i){var c=done.indexOf(i.id)>-1,ty=i.type||"daily",h=hdr[ty]?"":'<div class="sub" style="margin:12px 0 0;font-weight:600;font-size:16px">'+TT[ty]+'</div>';hdr[ty]=1;
+  var lb=i.text||(i.body||"").split("\n")[0];
+  return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="tl'+(c?" done":"")+'" data-v="'+i.id+'"><span class="chev">›</span>'+esc(lb)+(ty!=="daily"?'<span class="tag">'+esc(i.cat)+'</span>':'')+'</div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
 function render(){
   var t=ymd(),done=S.log[t]||[],
   allOpen=S.items.filter(function(i){return !i.answered}).sort(srt).map(dec),
@@ -182,7 +189,7 @@ function render(){
 }
 /* 타이머 */
 var el=0,base=0,t0=0,tm=null,PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-function show(){var h=Math.floor(el/3600),m=Math.floor(el%3600/60),s=el%60;$("clock").textContent=[h,m,s].map(function(x){return String(x).padStart(2,"0")}).join(":")}
+function show(){var h=Math.floor(el/3600),m=Math.floor(el%3600/60),s=el%60;$("clock").textContent=[h,m,s].map(function(x){return String(x).padStart(2,"0")}).join(":");if($("vC"))$("vC").textContent=el>0?$("clock").textContent:""}
 function sum(){var t=S.time[ymd()]||0,w=0,a=0,d=new Date(),k;for(k in S.time)a+=S.time[k];for(var i=0;i<7;i++){w+=S.time[ymd(d)]||0;d.setDate(d.getDate()-1)}
   $("tsum").innerHTML="오늘 누적 <b style='color:var(--ac)'>"+fm(t)+"</b> · 최근 7일 "+fm(w)+" · 전체 "+fm(a)}
 function stop(){if(tm){clearInterval(tm);tm=null}$("bPlay").innerHTML=PLAY}
@@ -204,13 +211,13 @@ function cal(){var y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getD
 var TTL={1:"기도제목",2:"기도시간",3:"기도 기록"};
 document.addEventListener("change",function(e){var id=e.target.getAttribute("data-c");if(!id)return;
   var t=ymd(),a=S.log[t]||[];id=+id;S.log[t]=e.target.checked?a.concat(id):a.filter(function(x){return x!==id});save();render()});
-document.addEventListener("click",function(e){if(Date.now()-justDragged<400)return;var b=e.target.closest("button,.d,.nc,.ck");if(!b)return;var g=function(k){return b.getAttribute(k)};
+document.addEventListener("click",function(e){if(Date.now()-justDragged<400)return;var b=e.target.closest("button,.d,.nc,.ck,.tl");if(!b)return;var g=function(k){return b.getAttribute(k)};
   if(g("data-tab")){[1,2,3].forEach(function(n){$("p"+n).hidden=n!=g("data-tab")});document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});$("ttl").textContent=TTL[g("data-tab")];$("fab").hidden=$("sbtn").hidden=g("data-tab")!=1}
   if(g("data-s")){flt=g("data-s");document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x===b)});render()}
   if(g("data-a")){S.items.forEach(function(i){if(i.id==g("data-a")){i.answered=true;i.answeredOn=ymd()}});save();render()}
   if(g("data-u")){S.items.forEach(function(i){if(i.id==g("data-u"))i.answered=false});save();render()}
   if(g("data-d")&&confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!=g("data-d")});save();render()}
-  if(g("data-k")){tog(+g("data-k"))}else if(g("data-e")){openVw(+g("data-e"))}
+  if(g("data-k")){tog(+g("data-k"))}else if(g("data-e")||g("data-v")){openVw(+(g("data-e")||g("data-v")))}
   if(g("data-m")){cm.setMonth(cm.getMonth()+ +g("data-m"));cal()}
   if(g("data-day")){sd=g("data-day");cal()}});
 var editId=null;
@@ -265,7 +272,7 @@ function openEd(id){clr();var o=id?S.items.filter(function(i){return i.id===id})
 var vId=0;
 function fd(t){var d=new Date(t),z=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"."+z(d.getMonth()+1)+"."+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())}
 function openVw(id){var o=S.items.filter(function(i){return i.id===id})[0];if(!o)return;vId=id;
-  $("vT").textContent=o.text||"";$("vT").hidden=!o.text;$("vD").textContent="마지막 수정 : "+fd(o.mod||o.id);$("vB").textContent=o.body||"";$("vw").hidden=false;$("vw").scrollTop=0}
+  $("vT").textContent=o.text||"";$("vT").hidden=!o.text;$("vD").textContent="마지막 수정 : "+fd(o.mod||o.id);$("vB").textContent=o.body||"";$("vw").hidden=false;$("vw").scrollTop=0;show()}
 $("vBack").onclick=function(){$("vw").hidden=true};
 $("vEdit").onclick=function(){$("vw").hidden=true;openEd(vId)};
 $("vDel").onclick=function(){if(confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!==vId});save();$("vw").hidden=true;render()}};
