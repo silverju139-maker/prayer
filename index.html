@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나의 기도</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2e3250">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나의 기도">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#2e3250;--card:#393e62;--tx:#e6e6ee;--sub:#a3a8c8;--ac:#e0a96d;--ok:#8fa886;--rd:#e0707a;--bar:#5f6694;--ln:#4a5078;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--tx);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:560px;margin:0 auto;padding:14px 16px 110px}
+h1{font-size:20px;text-align:center;margin:6px 0 12px;color:#b9bde0;font-weight:500}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#2e3250;cursor:pointer;white-space:nowrap}
+button.g{background:transparent;color:var(--sub);border:1px solid var(--ln);padding:6px 10px;font-size:13px}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;background:var(--card);color:var(--sub)}.seg button.on{background:var(--ac);color:#2e3250}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln)}.item:last-child{border:0}
+.item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.tag{font-size:11px;color:var(--ac);border:1px solid var(--ln);border-radius:20px;padding:1px 8px;margin-left:6px}
+.done{text-decoration:line-through;color:var(--sub)}
+.sub{color:var(--sub);font-size:13px}.empty{color:var(--sub);text-align:center;padding:18px 0;font-size:14px}
+.stat{display:flex;justify-content:space-around;text-align:center}.stat b{display:block;font-size:22px;color:var(--ac)}.stat span{font-size:12px;color:var(--sub)}
+.days{display:flex;gap:6px;margin-bottom:8px}.days label{flex:1;text-align:center;border:1px solid var(--ln);border-radius:8px;padding:7px 0;font-size:14px;cursor:pointer}.days input{display:none}.days label:has(input:checked){background:var(--ac);color:#2e3250}
+.clock{font-size:clamp(44px,15vw,72px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#e0e0e0;margin:28px 0 26px}
+.ctl{display:flex;justify-content:center;gap:22px;margin-bottom:22px}
+.ctl button{width:64px;height:64px;border-radius:50%;background:transparent;border:2.5px solid;padding:0;display:flex;align-items:center;justify-content:center}
+.ctl svg{width:26px;height:26px;fill:currentColor}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--sub);padding:4px 0}
+.cal .d{padding:6px 0;border-radius:10px;font-size:14px;min-height:46px;cursor:pointer;border:1px solid transparent}
+.cal .d small{display:block;font-size:10px;color:var(--ac);margin-top:2px;min-height:12px}
+.cal .d.sel{border-color:var(--ac)}.cal .d.today{background:var(--ln)}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bar);border-radius:22px 22px 0 0;display:flex;padding:12px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:transparent;color:#9aa0cf;padding:6px 0}
+nav button.on{color:#eef}
+nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<h1 id="ttl">기도제목</h1>
+
+<section id="p1">
+  <div class="card stat">
+    <div><b id="streak">0</b><span>연속 기도일</span></div>
+    <div><b id="todayCnt">0/0</b><span>오늘 기도</span></div>
+    <div><b id="ansCnt">0</b><span>응답받음</span></div>
+  </div>
+  <div class="seg"><button data-s="today" class="on">오늘</button><button data-s="all">제목 관리</button><button data-s="ans">응답</button></div>
+  <div id="today"><div class="card" id="todayList"></div></div>
+  <div id="all" hidden>
+    <div class="card">
+      <select id="type" style="margin-bottom:8px"><option value="daily">📖 매일 기도</option><option value="week">📅 요일별 기도</option><option value="inter">🤝 중보기도</option></select>
+      <div id="daysBox" class="days" hidden><label><input type="checkbox" value="1">월</label><label><input type="checkbox" value="2">화</label><label><input type="checkbox" value="3">수</label><label><input type="checkbox" value="4">목</label><label><input type="checkbox" value="5">금</label><label><input type="checkbox" value="6">토</label><label><input type="checkbox" value="0">일</label></div>
+      <input id="who" placeholder="누구를 위한 기도인가요? (예: 김OO 집사님)" style="margin-bottom:8px" hidden>
+      <input id="txt" placeholder="기도 제목을 입력하세요" style="margin-bottom:8px">
+      <div class="row">
+        <select id="cat"><option>가족</option><option>자녀</option><option>일/사업</option><option>건강</option><option>감사</option><option>기타</option></select>
+        <button id="add">추가</button>
+      </div>
+    </div>
+    <div class="card" id="allList"></div>
+  </div>
+  <div id="ans" hidden><div class="card" id="ansList"></div></div>
+</section>
+
+<section id="p2" hidden>
+  <div class="sub" id="tsum" style="text-align:center;margin-top:6px"></div>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="ctl">
+    <button id="bPlay" style="color:#e0a96d" aria-label="시작/일시정지"></button>
+    <button id="bSave" style="color:#8fa886" aria-label="저장"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5zM8 3v5h7V3zM8 21v-7h9v7z" fill-rule="evenodd"/></svg></button>
+    <button id="bDel" style="color:#e0707a" aria-label="초기화"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg></button>
+  </div>
+  <div class="sub" style="text-align:center;margin-bottom:10px">기도제목을 보면서 기도해보세요! 저장을 누르면 시간이 누적돼요.</div>
+  <div class="card" id="tlist"></div>
+</section>
+
+<section id="p3" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <button class="g" data-m="-1">‹</button><b id="mlbl"></b><button class="g" data-m="1">›</button>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="card" id="dayInfo"></div>
+</section>
+
+<nav>
+  <button data-tab="1" class="on" aria-label="기도제목"><svg viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h12v17H7a2 2 0 0 0-2 2zM5 4v17M9 7h6M9 11h6"/></svg></button>
+  <button data-tab="2" aria-label="기도시간"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V10M9.5 2.5h5M12 2.5v4M19 6l1.5-1.5"/></svg></button>
+  <button data-tab="3" aria-label="기록"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></button>
+</nav>
+
+<script>
+var KEY="prayer-app-v1",S={items:[],log:{},time:{}};
+try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+S.items=S.items||[];S.log=S.log||{};S.time=S.time||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var DN=["일","월","화","수","목","금","토"],TT={daily:"📖 매일 기도",week:"📅 요일별 기도",inter:"🤝 중보기도"},ORD={daily:0,week:1,inter:2};
+function due(i,d){return (i.type||"daily")!=="week"||(i.days||[]).indexOf((d||new Date()).getDay())>-1}
+function fm(s){if(s<60)return s+"초";var m=Math.floor(s/60);return m>=60?Math.floor(m/60)+"시간 "+m%60+"분":m+"분"}
+function streak(){var n=0,d=new Date();if(!(S.log[ymd(d)]||[]).length)d.setDate(d.getDate()-1);while((S.log[ymd(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
+function dec(i){var T={daily:"매일",week:(i.days||[]).map(function(d){return DN[d]}).join("·"),inter:"중보"+(i.who?" "+i.who:"")};return Object.assign({},i,{cat:T[i.type||"daily"]+" · "+i.cat})}
+function srt(a,b){return ORD[a.type||"daily"]-ORD[b.type||"daily"]}
+function rows(list,done){var hdr={};return list.length?list.map(function(i){var c=done.indexOf(i.id)>-1,ty=i.type||"daily",h=hdr[ty]?"":'<div class="sub" style="margin:10px 0 0;font-weight:600">'+TT[ty]+'</div>';hdr[ty]=1;
+  return h+'<div class="item"><input type="checkbox" data-c="'+i.id+'"'+(c?" checked":"")+'><div class="'+(c?"done":"")+'">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span></div></div>'}).join(""):'<div class="empty">오늘 기도할 제목이 없어요</div>'}
+function render(){
+  var t=ymd(),done=S.log[t]||[],
+  allOpen=S.items.filter(function(i){return !i.answered}).sort(srt).map(dec),
+  open=S.items.filter(function(i){return !i.answered&&due(i)}).sort(srt).map(dec),
+  ans=S.items.filter(function(i){return i.answered}).map(dec);
+  $("streak").textContent=streak();
+  $("todayCnt").textContent=open.filter(function(i){return done.indexOf(i.id)>-1}).length+"/"+open.length;
+  $("ansCnt").textContent=ans.length;
+  $("todayList").innerHTML=rows(open,done);$("tlist").innerHTML=rows(open,done);
+  $("allList").innerHTML=allOpen.length?allOpen.map(function(i){return '<div class="item"><div style="flex:1">'+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span></div><button class="g" data-a="'+i.id+'">응답됨</button><button class="g" data-d="'+i.id+'">삭제</button></div>'}).join(""):'<div class="empty">등록된 기도 제목이 없어요</div>';
+  $("ansList").innerHTML=ans.length?ans.map(function(i){return '<div class="item"><div style="flex:1">✨ '+esc(i.text)+'<span class="tag">'+esc(i.cat)+'</span><div class="sub" style="margin:2px 0 0">'+i.answeredOn+'</div></div><button class="g" data-u="'+i.id+'">되돌리기</button></div>'}).join(""):'<div class="empty">응답받은 기도가 여기에 쌓여요</div>';
+  sum();cal();
+}
+/* 타이머 */
+var el=0,base=0,t0=0,tm=null,PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function show(){var h=Math.floor(el/3600),m=Math.floor(el%3600/60),s=el%60;$("clock").textContent=[h,m,s].map(function(x){return String(x).padStart(2,"0")}).join(":")}
+function sum(){var t=S.time[ymd()]||0,w=0,a=0,d=new Date(),k;for(k in S.time)a+=S.time[k];for(var i=0;i<7;i++){w+=S.time[ymd(d)]||0;d.setDate(d.getDate()-1)}
+  $("tsum").innerHTML="오늘 누적 <b style='color:var(--ac)'>"+fm(t)+"</b> · 최근 7일 "+fm(w)+" · 전체 "+fm(a)}
+function stop(){if(tm){clearInterval(tm);tm=null}$("bPlay").innerHTML=PLAY}
+$("bPlay").onclick=function(){if(tm){stop();return}base=el;t0=Date.now();$("bPlay").innerHTML=PAUSE;
+  tm=setInterval(function(){el=base+Math.floor((Date.now()-t0)/1000);show()},250)};
+$("bSave").onclick=function(){if(el<=0)return;var t=ymd();S.time[t]=(S.time[t]||0)+el;stop();el=0;show();save();sum();cal()};
+$("bDel").onclick=function(){if(el>0&&!confirm("기록하지 않은 시간을 지울까요?"))return;stop();el=0;show()};
+/* 달력 */
+var cm=new Date();cm.setDate(1);var sd=ymd();
+function cal(){var y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),h=DN.map(function(d){return '<div class="h">'+d+'</div>'}).join(""),i;
+  $("mlbl").textContent=y+"년 "+(m+1)+"월";
+  for(i=0;i<first;i++)h+="<div></div>";
+  for(i=1;i<=n;i++){var k=ymd(new Date(y,m,i)),s=S.time[k]||0,c=(S.log[k]||[]).length;
+    h+='<div class="d'+(k===sd?" sel":"")+(k===ymd()?" today":"")+'" data-day="'+k+'">'+i+'<small>'+(s?(s<60?s+"초":Math.floor(s/60)+"분"):(c?"•":""))+'</small></div>'}
+  $("cal").innerHTML=h;
+  var ids=S.log[sd]||[],names=ids.map(function(id){var o=S.items.filter(function(x){return x.id===id})[0];return o?'<div class="item">✅ '+esc(o.text)+'</div>':""}).join("");
+  $("dayInfo").innerHTML='<b>'+sd.replace(/-/g,".")+'</b><div class="sub" style="margin:4px 0 8px">기도 시간 '+fm(S.time[sd]||0)+' · 체크한 기도 '+ids.length+'개</div>'+names}
+/* 이벤트 */
+var TTL={1:"기도제목",2:"기도시간",3:"기도 기록"};
+document.addEventListener("change",function(e){var id=e.target.getAttribute("data-c");if(!id)return;
+  var t=ymd(),a=S.log[t]||[];id=+id;S.log[t]=e.target.checked?a.concat(id):a.filter(function(x){return x!==id});save();render()});
+document.addEventListener("click",function(e){var b=e.target.closest("button,.d");if(!b)return;var g=function(k){return b.getAttribute(k)};
+  if(g("data-tab")){[1,2,3].forEach(function(n){$("p"+n).hidden=n!=g("data-tab")});document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});$("ttl").textContent=TTL[g("data-tab")]}
+  if(g("data-s")){["today","all","ans"].forEach(function(n){$(n).hidden=n!==g("data-s")});document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x===b)})}
+  if(g("data-a")){S.items.forEach(function(i){if(i.id==g("data-a")){i.answered=true;i.answeredOn=ymd()}});save();render()}
+  if(g("data-u")){S.items.forEach(function(i){if(i.id==g("data-u"))i.answered=false});save();render()}
+  if(g("data-d")&&confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!=g("data-d")});save();render()}
+  if(g("data-m")){cm.setMonth(cm.getMonth()+ +g("data-m"));cal()}
+  if(g("data-day")){sd=g("data-day");cal()}});
+function addItem(){var v=$("txt").value.trim();if(!v)return;
+  var ty=$("type").value,ds=[].slice.call(document.querySelectorAll("#daysBox input:checked")).map(function(x){return +x.value});
+  if(ty==="week"&&!ds.length){alert("요일을 선택해 주세요");return}
+  S.items.push({id:Date.now(),text:v,cat:$("cat").value,type:ty,days:ds,who:ty==="inter"?$("who").value.trim():"",answered:false});$("txt").value="";$("who").value="";save();render()}
+$("type").onchange=function(){var t=$("type").value;$("daysBox").hidden=t!=="week";$("who").hidden=t!=="inter"};
+$("add").onclick=addItem;$("txt").onkeydown=function(e){if(e.key==="Enter")addItem()};
+$("bPlay").innerHTML=PLAY;show();render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script>
+</body>
+</html>
