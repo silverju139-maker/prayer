@@ -85,15 +85,23 @@ button.g{font-size:15px;padding:8px 12px}
 #txt{font-size:22px!important;font-weight:600}
 #body{font-size:22px;line-height:1.6}
 .nt{font-size:21px}.nb{font-size:18px}
+body{padding:10px 10px 110px}
+h1{font-size:28px;margin:4px 0 14px}
+.grid{gap:10px}.col{display:flex;flex-direction:column;gap:10px}
+.nc{padding:14px 14px 12px;margin-bottom:0;border-radius:16px}
+.nt{font-size:23px;line-height:1.35}
+.nb{font-size:18px;line-height:1.55;margin-top:8px}
+.nd{font-size:15px;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="top"><h1 id="ttl">기도제목</h1><button id="sbtn" class="ic" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
 
 <section id="p1">
-  <div id="sbar" hidden style="margin-bottom:10px"><input id="q" placeholder="검색"></div>
-  <div class="sub" style="text-align:center;margin-bottom:10px">연속 <b id="streak">0</b>일 · 오늘 <b id="todayCnt">0/0</b> · 응답 <b id="ansCnt">0</b></div>
+  <div id="sbar" hidden style="margin-bottom:12px"><input id="q" placeholder="검색" style="margin-bottom:10px">
+  <div class="sub" style="text-align:center;margin-bottom:8px">연속 <b id="streak">0</b>일 · 오늘 <b id="todayCnt">0/0</b> · 응답 <b id="ansCnt">0</b></div>
   <div class="seg"><button data-s="all" class="on">전체</button><button data-s="today">오늘</button><button data-s="ans">응답</button></div>
+  </div>
   <div id="grid" class="grid"></div>
 </section>
 <div id="ed" hidden><div class="edin">
@@ -257,7 +265,7 @@ $("vBack").onclick=function(){$("vw").hidden=true};
 $("vEdit").onclick=function(){$("vw").hidden=true;openEd(vId)};
 $("vDel").onclick=function(){if(confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!==vId});save();$("vw").hidden=true;render()}};
 $("fab").onclick=function(){openEd(0)};
-$("sbtn").onclick=function(){var b=$("sbar");b.hidden=!b.hidden;if(!b.hidden)$("q").focus();else{$("q").value="";render()}};
+$("sbtn").onclick=function(){var b=$("sbar");b.hidden=!b.hidden;if(!b.hidden)$("q").focus();else{$("q").value="";flt="all";document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")==="all")});render()}};
 $("q").oninput=render;
 $("bAns").onclick=function(){S.items.forEach(function(i){if(i.id===editId){i.answered=!i.answered;i.answeredOn=ymd()}});save();resetForm();render()};
 $("bRm").onclick=function(){if(confirm("삭제할까요?")){S.items=S.items.filter(function(i){return i.id!==editId});save();resetForm();render()}};
